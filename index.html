@@ -516,7 +516,7 @@ if(tab=="Ajustes")h=`<div class="card"><h2>Modos de estudo (minutos)</h2><small>
 <div class="card"><h2>Matérias em foco</h2><small>Aparecem mais vezes nas suas semanas.</small><div class="row">${SUBS.filter(s=>s!="Redação"&&(s!="Inglês"&&s!="Espanhol"||s==S.lg)).map(s=>`<button class="chip ${S.prio.includes(s)?"on":""}" aria-pressed="${S.prio.includes(s)}" data-prio="${s}">${s}</button>`).join("")}</div></div>
 <div class="card"><h2>Horas padrão de cada dia</h2><div class="days">${ORDEM.map(i=>`<label>${DIAS[i].slice(0,3)}<input type="number" data-day="${i}" min="0" max="14" step="0.5" value="${S.d[i]}"><select data-f="${i}" aria-label="Matéria de ${DIAS[i]}"><option value="">Todas</option>${opt(SUBS.filter(s=>s!="Redação"),S.f[i])}</select></label>`).join("")}</div><small>Cada semana nova começa com estes valores.</small></div>
 <div class="card"><h2>Prova, redação e simulado</h2><div class="row"><label>Começar a estudar em <input type="date" id="ini" value="${S.ini}"></label><label>Data do ENEM <input type="date" id="prova" value="${S.prova}"></label></div><small>07/11/2027 é uma estimativa. Troque quando sair o edital.</small><div class="row"><label>Redação <select id="rd">${DIAS.map((n,i)=>`<option value="${i}" ${i==S.rd?"selected":""}>${n}</option>`).join("")}</select></label><label>Simulado <select id="sd">${DIAS.map((n,i)=>`<option value="${i}" ${i==S.sd?"selected":""}>${n}</option>`).join("")}</select></label><label>Língua <select id="lg">${opt(["Inglês","Espanhol"],S.lg)}</select></label></div></div>
-<div class="card"><h2>Backup</h2><small>Seus registros ficam só neste navegador. Baixe uma cópia de vez em quando.</small><div class="row"><button id="exp">Baixar backup</button><label class="file">Restaurar backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div><small>${esc(msg)}</small></div><div class="card"><h2>Começar do zero</h2><small>Apaga deste aparelho o plano, o progresso, as provas, os ajustes. Não dá para desfazer.</small><div class="row"><button id="zerar">Apagar todos os dados</button></div></div>`;
+<div class="card"><h2>Backup</h2><small>Seus registros ficam só neste navegador. Baixe uma cópia de vez em quando.</small><div class="row"><button id="exp">Baixar backup</button><label class="file" for="imp">Restaurar backup</label></div><small>${esc(msg)}</small></div><div class="card"><h2>Começar do zero</h2><small>Apaga deste aparelho o plano, o progresso, as provas, os ajustes. Não dá para desfazer.</small><div class="row"><button id="zerar">Apagar todos os dados</button></div></div>`;
 if(!["Hoje","Semana","Calendário","Mais"].includes(tab))h=`<button class="volta" data-tab="Mais">‹ Voltar</button>`+h;
 v.innerHTML=h;v.querySelectorAll("details[data-s]").forEach(d=>{if(d.dataset.s in aberto)d.open=aberto[d.dataset.s]});v.querySelectorAll("[data-fill]").forEach(fill);paint()}
 function ics(){const c0=Math.max(day(),num(S.ini)),D=projetar(sem(c0)+21).flatMap(x=>x.dias),z=x=>String(x).padStart(2,"0"),fmt=(d,m)=>{const t=new Date(d+"T00:00:00Z");t.setUTCMinutes(m);return t.getUTCFullYear()+z(t.getUTCMonth()+1)+z(t.getUTCDate())+"T"+z(t.getUTCHours())+z(t.getUTCMinutes())+"00"},txt=x=>x.replace(/[\\;,]/g,c=>"\\"+c).replace(/\n/g,"\\n"),[h,mi]=S.hora.split(":").map(Number);
@@ -618,7 +618,7 @@ if(e.target.id=="fpomo"){if(S.foco){S.foco.pomo=e.target.checked;save();tique()}
 const k={a:"a",n:"n"}[e.target.id];if(k&&tab=="Simulados")form[k]=e.target.value};
 document.onchange=e=>{const t=e.target,d=t.dataset;
 if(d.fill){LS[d.fill]=t.value;fill(t);return}
-if(t.id=="imp"){t.files[0]?.text().then(restaurar);return}
+if(t.id=="imp"){const f=t.files[0];if(f)f.text().then(restaurar,()=>{msg="Não consegui ler o arquivo.";draw()}).finally(()=>t.value="");return}
 if(t.id=="tipo"){form.tipo=t.value;form.m="";form.n=t.value=="Simulado ENEM"?45:"";return draw()}
 if(t.id=="sm"){form.m=t.value;return}
 if(t.id=="hora"){if(t.value)S.hora=t.value;return save()}
@@ -637,6 +637,7 @@ else if(d.day!=null){S.d[d.day]=Math.min(14,Math.max(0,+t.value||0));S.dSet=1;re
 else if(d.f!=null){S.f[d.f]=t.value}
 else if(t.id=="ini"){if(t.value)S.ini=t.value}else if(t.id=="prova"){if(t.value)S.prova=t.value}else if(t.id=="rd"||t.id=="sd"){S[t.id]=+t.value;refazSugestao()}else if(t.id=="lg"){S.lg=t.value;refazSugestao()}else return;
 replaneja();save();redesenha()};
+document.body.insertAdjacentHTML("beforeend",'<input type="file" id="imp" hidden>');
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!S.foco)draw()});
 draw();
 if(S.foco){ligar();pintaFoco()}
