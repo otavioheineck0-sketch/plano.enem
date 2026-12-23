@@ -367,7 +367,7 @@ for(const g of grupos){const q={};for(const t of g)(q[t.s]??=[]).push(t);for(con
 for(;;){if(out.length>=limite)return out;const s=Object.keys(q).filter(s=>q[s].length).sort((a,b)=>(cont[a]||0)/peso(a)-(cont[b]||0)/peso(b)||peso(b)-peso(a))[0];if(!s)break;const t=q[s].shift();if(dentro.has(t.id)||preso(t.id))continue;por(t.id);cont[s]=(cont[s]||0)+1}}
 return out}
 // tempo do dia, já descontados os compromissos
-const horas=ws=>S.sem[ws]?.h||S.d;
+const horas=ws=>{const W=S.sem[ws];return W?.h&&(W.hm||W.h.some(x=>x>0))?W.h:S.d};
 const comp=d=>S.ev.filter(e=>e.k=="Compromisso"&&e.d==d);
 const livreDia=(n,ws)=>S.folgas.includes(iso(n))?0:Math.max(0,Math.round(horas(ws)[wd(n)]*60-soma(comp(iso(n)).map(e=>(e.h||0)*60))));
 // tempo da semana que sobra para conteúdos
@@ -380,7 +380,7 @@ const poe=id=>{if(!T[id]||fora.has(id)||ids.includes(id))return;ids.push(id);if(
 provasDa(ws,sim).forEach(poe);
 for(const id in sim)if(!sim[id].rev&&(sim[id].tm||sim[id].em||sim[id].rm))poe(id);
 for(const id of prev)if(!feito(id,sim))poe(id);
-if(W.ids)W.ids.forEach(poe);
+if(W.ids?.length)W.ids.forEach(poe);
 else{let cap=capacidade(ws);if(ws==sem(day()))cap-=soma(S.hist.filter(x=>x.d>=ws).map(x=>x.m));const V=vistos(ym).v;
 for(const id of fila(T,ym,sim,80)){if(usado>=cap)break;if(crise&&!V[id]?.mes)continue;poe(id)}}
 return ids}
@@ -429,7 +429,7 @@ out.push({ws,ids,dias:[...antes,...distribuir(T,ws,ids,sim,de)]});prev=ids}
 return out}
 const semana=ws=>projetar(ws).find(x=>x.ws==ws);
 // tarefas de hoje (guardadas, para você marcar)
-function hoje(force){const t=day(),d=iso(t);if(t<num(S.ini))return[];if(!force&&S.dias[d])return S.dias[d];
+function hoje(force){const t=day(),d=iso(t);if(t<num(S.ini))return[];if(!force&&S.dias[d]&&(S.dias[d].length||Object.keys(S.skip).some(k=>k.startsWith(d))))return S.dias[d];
 const T=topics(),ws=sem(t),sim=clone(S.st),feitos=(S.dias[d]||[]).filter(b=>S.fix[b.key]);
 let ids=lista(T,ws,sim,anterior(ws));if(!S.sem[ws]?.ids)congelar(ws,ids);
 const ini=Math.max(ws,num(S.ini));if(ini<t)for(const x of distribuir(T,ws,ids,clone(S.st),ini))if(num(x.d)<t)S.dias[x.d]??=x.B;
@@ -516,7 +516,7 @@ if(tab=="Ajustes")h=`<div class="card"><h2>Modos de estudo (minutos)</h2><small>
 <div class="card"><h2>Matérias em foco</h2><small>Aparecem mais vezes nas suas semanas.</small><div class="row">${SUBS.filter(s=>s!="Redação"&&(s!="Inglês"&&s!="Espanhol"||s==S.lg)).map(s=>`<button class="chip ${S.prio.includes(s)?"on":""}" aria-pressed="${S.prio.includes(s)}" data-prio="${s}">${s}</button>`).join("")}</div></div>
 <div class="card"><h2>Horas padrão de cada dia</h2><div class="days">${ORDEM.map(i=>`<label>${DIAS[i].slice(0,3)}<input type="number" data-day="${i}" min="0" max="14" step="0.5" value="${S.d[i]}"><select data-f="${i}" aria-label="Matéria de ${DIAS[i]}"><option value="">Todas</option>${opt(SUBS.filter(s=>s!="Redação"),S.f[i])}</select></label>`).join("")}</div><small>Cada semana nova começa com estes valores.</small></div>
 <div class="card"><h2>Prova, redação e simulado</h2><div class="row"><label>Começar a estudar em <input type="date" id="ini" value="${S.ini}"></label><label>Data do ENEM <input type="date" id="prova" value="${S.prova}"></label></div><small>07/11/2027 é uma estimativa. Troque quando sair o edital.</small><div class="row"><label>Redação <select id="rd">${DIAS.map((n,i)=>`<option value="${i}" ${i==S.rd?"selected":""}>${n}</option>`).join("")}</select></label><label>Simulado <select id="sd">${DIAS.map((n,i)=>`<option value="${i}" ${i==S.sd?"selected":""}>${n}</option>`).join("")}</select></label><label>Língua <select id="lg">${opt(["Inglês","Espanhol"],S.lg)}</select></label></div></div>
-<div class="card"><h2>Backup</h2><small>Seus registros ficam só neste navegador. Baixe uma cópia de vez em quando.</small><div class="row"><button id="exp">Baixar backup</button><label class="file" for="imp">Restaurar backup</label></div><p role="status">${esc(msg)}</p><details><summary>Se o arquivo não funcionar: copiar e colar</summary><small>Copie o backup no aparelho que tem os dados, envie o texto para você mesmo e cole no outro.</small><div class="row"><button id="copiar">Copiar backup</button></div><small id="cmsg" role="status"></small><textarea id="colado" rows="4" placeholder="Cole aqui o texto do backup"></textarea><div class="row"><button id="colar">Restaurar do texto colado</button></div></details><small>Versão 32</small></div><div class="card"><h2>Começar do zero</h2><small>Apaga deste aparelho o plano, o progresso, as provas, os ajustes. Não dá para desfazer.</small><div class="row"><button id="zerar">Apagar todos os dados</button></div></div>`;
+<div class="card"><h2>Backup</h2><small>Seus registros ficam só neste navegador. Baixe uma cópia de vez em quando.</small><div class="row"><button id="exp">Baixar backup</button><label class="file" for="imp">Restaurar backup</label></div><p role="status">${esc(msg)}</p><details><summary>Se o arquivo não funcionar: copiar e colar</summary><small>Copie o backup no aparelho que tem os dados, envie o texto para você mesmo e cole no outro.</small><div class="row"><button id="copiar">Copiar backup</button></div><small id="cmsg" role="status"></small><textarea id="colado" rows="4" placeholder="Cole aqui o texto do backup"></textarea><div class="row"><button id="colar">Restaurar do texto colado</button></div></details><small>Versão 33</small></div><div class="card"><h2>Começar do zero</h2><small>Apaga deste aparelho o plano, o progresso, as provas, os ajustes. Não dá para desfazer.</small><div class="row"><button id="zerar">Apagar todos os dados</button></div></div>`;
 if(!["Hoje","Semana","Calendário","Mais"].includes(tab))h=`<button class="volta" data-tab="Mais">‹ Voltar</button>`+h;
 v.innerHTML=h;v.querySelectorAll("details[data-s]").forEach(d=>{if(d.dataset.s in aberto)d.open=aberto[d.dataset.s]});v.querySelectorAll("[data-fill]").forEach(fill);paint()}
 function ics(){const c0=Math.max(day(),num(S.ini)),D=projetar(sem(c0)+21).flatMap(x=>x.dias),z=x=>String(x).padStart(2,"0"),fmt=(d,m)=>{const t=new Date(d+"T00:00:00Z");t.setUTCMinutes(m);return t.getUTCFullYear()+z(t.getUTCMonth()+1)+z(t.getUTCDate())+"T"+z(t.getUTCHours())+z(t.getUTCMinutes())+"00"},txt=x=>x.replace(/[\\;,]/g,c=>"\\"+c).replace(/\n/g,"\\n"),[h,mi]=S.hora.split(":").map(Number);
@@ -627,7 +627,7 @@ if(t.id=="hora"){if(t.value)S.hora=t.value;return save()}
 if(d.mnome){const m=S.mat[d.mnome],n=t.value.trim().replace(/[|"]/g,"");if(n&&!S.mat.some(x=>x.nome==n)){const v_=m.nome;m.nome=n;S.aula=S.aula.map(a=>a.map(x=>x==v_?n:x));for(const r of[...S.vistos,...S.ev,...S.sim])if(r.mat==v_)r.mat=n;save()}return redesenha()}
 if(d.menem){S.mat[d.menem].enem=t.value;save();return draw()}
 if(t.id=="xso"){const date=iso(dsel);t.checked?S.so[date]=1:delete S.so[date]}
-else if(d.wh){const W=S.sem[vs]??={};W.h=[...horas(vs)];W.h[d.wh]=Math.min(14,Math.max(0,+t.value||0));if(!W.ok&&!W.editada)delete W.ids;if(!S.dSet)S.d=[...W.h]}
+else if(d.wh){const W=S.sem[vs]??={};W.h=[...horas(vs)];W.hm=1;W.h[d.wh]=Math.min(14,Math.max(0,+t.value||0));if(!W.ok&&!W.editada)delete W.ids;if(!S.dSet)S.d=[...W.h]}
 else if(d.md){S.md[d.md]=t.value;if(S.st[d.md])S.st[d.md].m=t.value}
 else if(d.lembra){S.vistos[d.lembra].lembra=+t.value;refazSugestao()}
 else if(d.aula){const a=S.aula[d.aula].filter(x=>x!=t.value);if(t.checked)a.push(t.value);S.aula[d.aula]=a}
